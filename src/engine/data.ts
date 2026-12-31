@@ -1,0 +1,735 @@
+import {
+  BiomeId,
+  BuildBlueprint,
+  CraftingRecipe,
+  InventoryItem,
+  SkillKey,
+  StatKey,
+  SurvivorArchetype,
+  WeaponTag,
+  WeaponTier,
+} from '../types/game';
+
+export const STAT_LABELS: Record<StatKey, string> = {
+  might: 'Might',
+  agility: 'Agility',
+  endurance: 'Endurance',
+  perception: 'Perception',
+  craft: 'Craft',
+};
+
+export const SKILL_LABELS: Record<SkillKey, string> = {
+  scavenging: 'Scavenging',
+  fabrication: 'Fabrication',
+  cartography: 'Cartography',
+  stealth: 'Stealth',
+  first_aid: 'First Aid',
+  athletics: 'Athletics',
+  combat: 'Combat',
+};
+
+export const BIOME_META: Record<
+  BiomeId,
+  { name: string; code: string; subtitle: string; color: string; mapColor: string }
+> = {
+  hallways: {
+    name: 'Level 0 — Yellow Hallways',
+    code: 'SECTOR 00',
+    subtitle: 'Damp mono-yellow corridors and fluorescent hum',
+    color: '#D4B95E',
+    mapColor: '#756633',
+  },
+  bathhouse: {
+    name: 'The Greco-Roman Bathhouse',
+    code: 'SECTOR 01',
+    subtitle: 'Submerged marble colonnades and warm aqua pools',
+    color: '#5CC5C9',
+    mapColor: '#2B6E73',
+  },
+  apartments: {
+    name: 'Liminal Apartments',
+    code: 'SECTOR 02',
+    subtitle: 'Endless furnished kitchens, bedrooms, and static living rooms',
+    color: '#C79B7A',
+    mapColor: '#6E5242',
+  },
+  dreamcore: {
+    name: 'Dreamcore Field',
+    code: 'SECTOR 03',
+    subtitle: 'Open rolling meadow beneath a painted projection sky',
+    color: '#7AC47F',
+    mapColor: '#3C6E43',
+  },
+};
+
+export const SURVIVOR_ARCHETYPES: SurvivorArchetype[] = [
+  {
+    id: 'field_researcher',
+    name: 'Dr. Mara Vance',
+    roleTitle: 'Async Field Researcher',
+    hpTier: 'Skirmisher',
+    hpBonus: 1,
+    portraitKey: 'researcher',
+    summary:
+      'Cartographer assigned to Threshold survey. High Perception and Craft for mapping exits, spotting caches, and avoiding threats.',
+    stats: { might: 0, agility: 1, endurance: 1, perception: 2, craft: 2 },
+    proficientSkills: ['scavenging', 'cartography', 'first_aid'],
+    startingGear: ['utility_knife', 'hazmat_light', 'almond_water', 'canned_peaches', 'tape_roll'],
+  },
+  {
+    id: 'hazmat_tech',
+    name: 'Arthur Kowalski',
+    roleTitle: 'Maintenance & Hazmat Tech',
+    hpTier: 'Warrior',
+    hpBonus: 2,
+    portraitKey: 'hazmat',
+    summary:
+      'Equipped for structural repair inside Sector Zero. Excels at fabricating improvised weapons, purifying water, and fortifying outposts.',
+    stats: { might: 2, agility: 0, endurance: 2, perception: 0, craft: 2 },
+    proficientSkills: ['fabrication', 'combat', 'athletics'],
+    startingGear: ['crowbar', 'hazmat_light', 'purified_water', 'mre_ration', 'scrap_metal', 'scrap_metal'],
+  },
+  {
+    id: 'urban_explorer',
+    name: 'Nadia Chen',
+    roleTitle: 'Urban Cartographer',
+    hpTier: 'Skirmisher',
+    hpBonus: 1,
+    portraitKey: 'explorer',
+    summary:
+      'Entered through an unmarked basement utility door. Nimble and quiet — masters Stealth, Agility AC, and Finesse strikes.',
+    stats: { might: 0, agility: 3, endurance: 1, perception: 2, craft: 0 },
+    proficientSkills: ['stealth', 'scavenging', 'athletics'],
+    startingGear: ['utility_knife', 'purified_water', 'stale_crackers', 'cloth_rag', 'battery_cell'],
+  },
+  {
+    id: 'containment_spec',
+    name: 'Sgt. David Mercer',
+    roleTitle: 'Containment Specialist',
+    hpTier: 'Juggernaut',
+    hpBonus: 3,
+    portraitKey: 'specialist',
+    summary:
+      'Veteran perimeter responder. Highest HP pool and heavy melee authority for clearing entrenched corridors and guarding camps.',
+    stats: { might: 3, agility: 1, endurance: 2, perception: 1, craft: -1 },
+    proficientSkills: ['combat', 'athletics', 'first_aid'],
+    startingGear: ['pipe_spear', 'padded_vest', 'purified_water', 'mre_ration', 'bandage'],
+  },
+];
+
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+type ItemTemplate = DistributiveOmit<InventoryItem, 'id' | 'quantity'> & { defaultQuantity?: number };
+
+export const ITEM_TEMPLATES: Record<string, ItemTemplate> = {
+  // WEAPONS
+  utility_knife: {
+    templateId: 'utility_knife',
+    name: 'Async Utility Knife',
+    category: 'weapon',
+    tier: 'Light',
+    tags: ['Finesse'],
+    description: 'Retractable heavy-duty blade. Uses Agility for attack and damage.',
+    stackable: false,
+    iconKey: 'knife',
+  },
+  crowbar: {
+    templateId: 'crowbar',
+    name: 'Steel Crowbar',
+    category: 'weapon',
+    tier: 'Standard',
+    tags: ['Versatile'],
+    twoHandedGrip: false,
+    description: 'Reliable prying iron. Toggle two-handed grip for +1 damage.',
+    stackable: false,
+    iconKey: 'crowbar',
+  },
+  pipe_spear: {
+    templateId: 'pipe_spear',
+    name: 'Conduit Pipe Spear',
+    category: 'weapon',
+    tier: 'Standard',
+    tags: ['Reach'],
+    description: 'Sharpened galvanized conduit. Strikes targets 1 tile away safely.',
+    stackable: false,
+    iconKey: 'spear',
+  },
+  nail_bat: {
+    templateId: 'nail_bat',
+    name: 'Studded Timber Bat',
+    category: 'weapon',
+    tier: 'Martial',
+    tags: ['Brutal'],
+    description: 'Reinforced lumber studded with bolts. Doubles deal +1d6 & stagger.',
+    stackable: false,
+    iconKey: 'bat',
+  },
+  shock_baton: {
+    templateId: 'shock_baton',
+    name: 'Fluorescent Arc Baton',
+    category: 'weapon',
+    tier: 'Martial',
+    tags: ['Elemental', 'Finesse'],
+    description: 'Wired ballast coil with live capacitor. Doubles shock targets for 2 turns.',
+    stackable: false,
+    iconKey: 'baton',
+  },
+  sledgehammer: {
+    templateId: 'sledgehammer',
+    name: 'Demolition Sledge',
+    category: 'weapon',
+    tier: 'Heavy',
+    tags: ['Two-Handed', 'Brutal'],
+    description: 'Two-handed Advantage on damage rolls; Brutal Doubles stagger enemies.',
+    stackable: false,
+    iconKey: 'hammer',
+  },
+  nailgun: {
+    templateId: 'nailgun',
+    name: 'Pneumatic Nailgun',
+    category: 'weapon',
+    tier: 'Heavy',
+    tags: ['Ranged: Close', 'Piercing 1', 'Ammo'],
+    loaded: true,
+    ammoMax: 4,
+    ammoCurrent: 4,
+    description: 'Fires up to 3 tiles away, ignores 1 AC. Runs dry on Snake Eyes or Doubles.',
+    stackable: false,
+    iconKey: 'nailgun',
+  },
+  flare_launcher: {
+    templateId: 'flare_launcher',
+    name: 'Async Thermal Flare Gun',
+    category: 'weapon',
+    tier: 'Heavy',
+    tags: ['Ranged: Far', 'Elemental', 'Reload'],
+    loaded: true,
+    ammoMax: 1,
+    ammoCurrent: 1,
+    description: 'Fires 4 tiles away. Doubles ignite Burning status. Must reload after firing.',
+    stackable: false,
+    iconKey: 'flare',
+  },
+
+  // ARMOR & SHIELDS
+  hazmat_light: {
+    templateId: 'hazmat_light',
+    name: 'Async Hazmat Coverall',
+    category: 'armor',
+    armorTier: 'Light',
+    description: 'Yellow polymer field suit. AC = 8 + Agility.',
+    stackable: false,
+    iconKey: 'armor_light',
+  },
+  padded_vest: {
+    templateId: 'padded_vest',
+    name: 'Taped Kevlar & Carpet Rig',
+    category: 'armor',
+    armorTier: 'Medium',
+    description: 'Layered duct tape, magazines, and surplus Kevlar. Flat AC 11.',
+    stackable: false,
+    iconKey: 'armor_medium',
+  },
+  exo_frame: {
+    templateId: 'exo_frame',
+    name: 'Reinforced Maintenance Rig',
+    category: 'armor',
+    armorTier: 'Heavy',
+    description: 'Welded conduit plates over insulated padding. Flat AC 13.',
+    stackable: false,
+    iconKey: 'armor_heavy',
+  },
+  door_shield: {
+    templateId: 'door_shield',
+    name: 'Cabinet Door Buckler',
+    category: 'shield',
+    acBonus: 1,
+    description: 'Reinforced wooden cabinet door strapped to the forearm. +1 AC.',
+    stackable: false,
+    iconKey: 'shield',
+  },
+
+  // CONSUMABLES (FOOD, WATER, MEDS)
+  almond_water: {
+    templateId: 'almond_water',
+    name: 'Almond Water',
+    category: 'consumable',
+    thirstRestore: 38,
+    hungerRestore: 8,
+    hpRestore: 2,
+    description: 'Sweet vanilla-scented bottled water found in liminal zones. Restores Thirst & minor HP.',
+    stackable: true,
+    iconKey: 'water',
+  },
+  purified_water: {
+    templateId: 'purified_water',
+    name: 'Purified Canteen',
+    category: 'consumable',
+    thirstRestore: 48,
+    description: 'Clean filtered spring or boiled water. Restores 48 Thirst.',
+    stackable: true,
+    iconKey: 'water',
+  },
+  murky_water: {
+    templateId: 'murky_water',
+    name: 'Stagnant Bottle',
+    category: 'consumable',
+    thirstRestore: 20,
+    isDirtyWater: true,
+    description: 'Cloudy pipe water. Safe to purify via Craft or Camp Stove; drinking raw risks illness.',
+    stackable: true,
+    iconKey: 'water_dirty',
+  },
+  canned_peaches: {
+    templateId: 'canned_peaches',
+    name: 'Canned Peaches',
+    category: 'consumable',
+    hungerRestore: 34,
+    thirstRestore: 10,
+    description: 'Unlabeled tin of sweet syrup fruit. Restores Hunger and a bit of Thirst.',
+    stackable: true,
+    iconKey: 'food_can',
+  },
+  stale_crackers: {
+    templateId: 'stale_crackers',
+    name: 'Dry Ration Crackers',
+    category: 'consumable',
+    hungerRestore: 26,
+    thirstRestore: -4,
+    description: 'Dry salted biscuits from an abandoned kitchen pantry.',
+    stackable: true,
+    iconKey: 'food_dry',
+  },
+  mre_ration: {
+    templateId: 'mre_ration',
+    name: 'Async Field Ration',
+    category: 'consumable',
+    hungerRestore: 46,
+    hpRestore: 2,
+    description: 'Vacuum-sealed expedition meal pack.',
+    stackable: true,
+    iconKey: 'food_mre',
+  },
+  hot_stew: {
+    templateId: 'hot_stew',
+    name: 'Hot Camp Stew',
+    category: 'consumable',
+    hungerRestore: 60,
+    thirstRestore: 24,
+    hpRestore: 5,
+    description: 'Warm cooked provisions. Restores Hunger, Thirst, and 5 HP.',
+    stackable: true,
+    iconKey: 'food_stew',
+  },
+  bandage: {
+    templateId: 'bandage',
+    name: 'Field Med-Bandage',
+    category: 'consumable',
+    hpRestore: 6,
+    curesStatus: true,
+    description: 'Sterile dressing and antiseptic. Heals 6 HP and clears Burning/Shocked.',
+    stackable: true,
+    iconKey: 'medkit',
+  },
+
+  // MATERIALS
+  scrap_metal: {
+    templateId: 'scrap_metal',
+    name: 'Conduit Scrap',
+    category: 'material',
+    description: 'Bent steel piping, hinges, and brackets for weapons and fortifications.',
+    stackable: true,
+    iconKey: 'metal',
+  },
+  lumber_plank: {
+    templateId: 'lumber_plank',
+    name: 'Drywall & Lumber',
+    category: 'material',
+    description: 'Salvaged wood studs and furniture panels for building camp structures.',
+    stackable: true,
+    iconKey: 'wood',
+  },
+  cloth_rag: {
+    templateId: 'cloth_rag',
+    name: 'Cloth & Linen',
+    category: 'material',
+    description: 'Clean curtains, towels, or bedding useful for bandages, filters, and cots.',
+    stackable: true,
+    iconKey: 'cloth',
+  },
+  copper_wire: {
+    templateId: 'copper_wire',
+    name: 'Copper Wiring',
+    category: 'material',
+    description: 'Stripped ballast wire for electronics, beacons, and shock tools.',
+    stackable: true,
+    iconKey: 'wire',
+  },
+  battery_cell: {
+    templateId: 'battery_cell',
+    name: '9V Field Cell',
+    category: 'material',
+    description: 'Heavy-duty Async battery cell for powered devices and beacons.',
+    stackable: true,
+    iconKey: 'battery',
+  },
+  tape_roll: {
+    templateId: 'tape_roll',
+    name: 'Industrial Duct Tape',
+    category: 'material',
+    description: 'Universal binding material for armor, spears, and field repairs.',
+    stackable: true,
+    iconKey: 'tape',
+  },
+  quartz_fuse: {
+    templateId: 'quartz_fuse',
+    name: 'Resonance Fuse',
+    category: 'material',
+    description: 'Strange hum-emitting quartz oscillator found in deep sectors. Required to power the Exit.',
+    stackable: true,
+    iconKey: 'fuse',
+  },
+
+  // KEY ITEM
+  threshold_key: {
+    templateId: 'threshold_key',
+    name: 'Threshold Resonance Key',
+    category: 'key',
+    description: 'Tuned Async harmonic key. Unlocks the Threshold Exit Gate in the Dreamcore Field.',
+    stackable: false,
+    iconKey: 'key',
+  },
+};
+
+export function createItemInstance(templateId: string, quantity: number = 1): InventoryItem {
+  const tpl = ITEM_TEMPLATES[templateId];
+  if (!tpl) {
+    throw new Error(`Unknown item template: ${templateId}`);
+  }
+  return {
+    ...tpl,
+    id: `${templateId}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    quantity: tpl.stackable ? quantity : 1,
+  } as InventoryItem;
+}
+
+export const CRAFTING_RECIPES: CraftingRecipe[] = [
+  {
+    id: 'craft_purified_water',
+    outputTemplateId: 'purified_water',
+    outputQuantity: 1,
+    name: 'Purified Canteen',
+    description: 'Filter murky water through clean cloth or boil on a stove.',
+    craftDc: 6,
+    ingredients: [
+      { templateId: 'murky_water', quantity: 1 },
+      { templateId: 'cloth_rag', quantity: 1 },
+    ],
+  },
+  {
+    id: 'craft_bandage',
+    outputTemplateId: 'bandage',
+    outputQuantity: 1,
+    name: 'Field Med-Bandage',
+    description: 'Bind cloth with tape for a clean 6 HP dressing.',
+    craftDc: 6,
+    ingredients: [
+      { templateId: 'cloth_rag', quantity: 1 },
+      { templateId: 'tape_roll', quantity: 1 },
+    ],
+  },
+  {
+    id: 'craft_hot_stew',
+    outputTemplateId: 'hot_stew',
+    outputQuantity: 1,
+    name: 'Hot Camp Stew',
+    description: 'Simmer canned food and clean water on a Camp Stove.',
+    requiresStation: 'stove',
+    craftDc: 6,
+    ingredients: [
+      { templateId: 'canned_peaches', quantity: 1 },
+      { templateId: 'purified_water', quantity: 1 },
+    ],
+  },
+  {
+    id: 'craft_pipe_spear',
+    outputTemplateId: 'pipe_spear',
+    outputQuantity: 1,
+    name: 'Conduit Pipe Spear',
+    description: '[Standard] [Reach] — Strike threats from 1 tile away.',
+    craftDc: 8,
+    ingredients: [
+      { templateId: 'scrap_metal', quantity: 2 },
+      { templateId: 'tape_roll', quantity: 1 },
+    ],
+  },
+  {
+    id: 'craft_door_shield',
+    outputTemplateId: 'door_shield',
+    outputQuantity: 1,
+    name: 'Cabinet Door Buckler',
+    description: 'Shield (+1 AC). Strap salvaged paneling to your off-hand.',
+    craftDc: 8,
+    ingredients: [
+      { templateId: 'lumber_plank', quantity: 2 },
+      { templateId: 'tape_roll', quantity: 1 },
+    ],
+  },
+  {
+    id: 'craft_nail_bat',
+    outputTemplateId: 'nail_bat',
+    outputQuantity: 1,
+    name: 'Studded Timber Bat',
+    description: '[Martial] [Brutal] — Heavy wood club that staggers on Doubles.',
+    craftDc: 8,
+    ingredients: [
+      { templateId: 'lumber_plank', quantity: 2 },
+      { templateId: 'scrap_metal', quantity: 1 },
+      { templateId: 'tape_roll', quantity: 1 },
+    ],
+  },
+  {
+    id: 'craft_shock_baton',
+    outputTemplateId: 'shock_baton',
+    outputQuantity: 1,
+    name: 'Fluorescent Arc Baton',
+    description: '[Martial] [Elemental] [Finesse] — Requires Workbench.',
+    requiresStation: 'workbench',
+    craftDc: 10,
+    ingredients: [
+      { templateId: 'scrap_metal', quantity: 1 },
+      { templateId: 'copper_wire', quantity: 2 },
+      { templateId: 'battery_cell', quantity: 1 },
+    ],
+  },
+  {
+    id: 'craft_padded_vest',
+    outputTemplateId: 'padded_vest',
+    outputQuantity: 1,
+    name: 'Taped Kevlar & Carpet Rig',
+    description: 'Medium Armor (Flat AC 11). Requires Workbench.',
+    requiresStation: 'workbench',
+    craftDc: 9,
+    ingredients: [
+      { templateId: 'cloth_rag', quantity: 2 },
+      { templateId: 'tape_roll', quantity: 2 },
+      { templateId: 'scrap_metal', quantity: 1 },
+    ],
+  },
+  {
+    id: 'craft_nailgun',
+    outputTemplateId: 'nailgun',
+    outputQuantity: 1,
+    name: 'Pneumatic Nailgun',
+    description: '[Heavy] [Ranged: Close] [Piercing 1] [Ammo] — Requires Workbench.',
+    requiresStation: 'workbench',
+    craftDc: 10,
+    ingredients: [
+      { templateId: 'scrap_metal', quantity: 3 },
+      { templateId: 'copper_wire', quantity: 1 },
+      { templateId: 'battery_cell', quantity: 1 },
+    ],
+  },
+  {
+    id: 'craft_exo_frame',
+    outputTemplateId: 'exo_frame',
+    outputQuantity: 1,
+    name: 'Reinforced Maintenance Rig',
+    description: 'Heavy Armor (Flat AC 13). Requires Workbench.',
+    requiresStation: 'workbench',
+    craftDc: 11,
+    ingredients: [
+      { templateId: 'scrap_metal', quantity: 3 },
+      { templateId: 'lumber_plank', quantity: 1 },
+      { templateId: 'tape_roll', quantity: 2 },
+    ],
+  },
+  {
+    id: 'craft_threshold_key',
+    outputTemplateId: 'threshold_key',
+    outputQuantity: 1,
+    name: 'Threshold Resonance Key',
+    description: 'Unlocks the Async Exit Gate in the Dreamcore Field. Needs 2 Resonance Fuses.',
+    craftDc: 10,
+    ingredients: [
+      { templateId: 'quartz_fuse', quantity: 2 },
+      { templateId: 'copper_wire', quantity: 2 },
+      { templateId: 'battery_cell', quantity: 1 },
+    ],
+  },
+];
+
+export const BUILD_BLUEPRINTS: BuildBlueprint[] = [
+  {
+    kind: 'barricade',
+    name: 'Hallway Barricade',
+    description: 'Blocks corridor tile directly ahead, halting patrolling entities.',
+    placeInFront: true,
+    maxHp: 14,
+    ingredients: [
+      { templateId: 'lumber_plank', quantity: 2 },
+      { templateId: 'scrap_metal', quantity: 1 },
+    ],
+  },
+  {
+    kind: 'cot',
+    name: 'Field Camp Cot',
+    description: 'Allows safe Sleep to recover HP and gain Well-Rested Advantage.',
+    placeInFront: true,
+    maxHp: 10,
+    ingredients: [
+      { templateId: 'lumber_plank', quantity: 2 },
+      { templateId: 'cloth_rag', quantity: 2 },
+    ],
+  },
+  {
+    kind: 'stove',
+    name: 'Camp Stove & Filter',
+    description: 'Purifies murky water for free and cooks Hot Camp Stew nearby.',
+    placeInFront: true,
+    maxHp: 10,
+    ingredients: [
+      { templateId: 'scrap_metal', quantity: 2 },
+      { templateId: 'copper_wire', quantity: 1 },
+    ],
+  },
+  {
+    kind: 'workbench',
+    name: 'Field Workbench',
+    description: 'Unlocks Tier-2/3 fabrication recipes (Arc Baton, Nailgun, Heavy Armor).',
+    placeInFront: true,
+    maxHp: 12,
+    ingredients: [
+      { templateId: 'lumber_plank', quantity: 3 },
+      { templateId: 'scrap_metal', quantity: 2 },
+    ],
+  },
+  {
+    kind: 'locker',
+    name: 'Supply Locker',
+    description: 'Persistent base stash container to store extra rations and materials.',
+    placeInFront: true,
+    maxHp: 14,
+    ingredients: [
+      { templateId: 'scrap_metal', quantity: 2 },
+      { templateId: 'lumber_plank', quantity: 1 },
+    ],
+  },
+  {
+    kind: 'beacon',
+    name: 'Async Signal Beacon',
+    description: 'Maps a wide sector radius, deters nearby entities, and triangulates the Exit.',
+    placeInFront: true,
+    maxHp: 12,
+    ingredients: [
+      { templateId: 'copper_wire', quantity: 2 },
+      { templateId: 'battery_cell', quantity: 1 },
+      { templateId: 'scrap_metal', quantity: 1 },
+    ],
+  },
+];
+
+export interface EntityTemplate {
+  templateId: string;
+  name: string;
+  biome: BiomeId;
+  maxHp: number;
+  ac: number;
+  attackMod: number;
+  damageTier: WeaponTier;
+  tags: WeaponTag[];
+  range: number;
+  xpReward: number;
+  alertRange: number;
+  patrolRadius: number;
+  spriteKey: string;
+  lootTable: string[];
+  description: string;
+}
+
+export const ENTITY_TEMPLATES: Record<string, EntityTemplate> = {
+  bacteria_husk: {
+    templateId: 'bacteria_husk',
+    name: 'Wireframe Stalker',
+    biome: 'hallways',
+    maxHp: 11,
+    ac: 9,
+    attackMod: 2,
+    damageTier: 'Standard',
+    tags: ['Reach'],
+    range: 1,
+    xpReward: 35,
+    alertRange: 4,
+    patrolRadius: 4,
+    spriteKey: 'bacteria',
+    lootTable: ['copper_wire', 'scrap_metal', 'quartz_fuse'],
+    description: 'A tall, gnarled black filament silhouette wandering the fluorescent corridors.',
+  },
+  conduit_drone: {
+    templateId: 'conduit_drone',
+    name: 'Ballast Automaton',
+    biome: 'hallways',
+    maxHp: 9,
+    ac: 10,
+    attackMod: 1,
+    damageTier: 'Light',
+    tags: ['Elemental'],
+    range: 1,
+    xpReward: 30,
+    alertRange: 3,
+    patrolRadius: 3,
+    spriteKey: 'drone',
+    lootTable: ['battery_cell', 'copper_wire', 'scrap_metal'],
+    description: 'Floating fluorescent ballast cluster trailing sparking copper coils.',
+  },
+  marble_sentinel: {
+    templateId: 'marble_sentinel',
+    name: 'Bathhouse Sentinel',
+    biome: 'bathhouse',
+    maxHp: 15,
+    ac: 11,
+    attackMod: 2,
+    damageTier: 'Martial',
+    tags: ['Brutal'],
+    range: 1,
+    xpReward: 45,
+    alertRange: 4,
+    patrolRadius: 3,
+    spriteKey: 'sentinel',
+    lootTable: ['almond_water', 'scrap_metal', 'quartz_fuse'],
+    description: 'Cracked Greco-Roman marble figure wading slowly through the warm pool water.',
+  },
+  static_tenant: {
+    templateId: 'static_tenant',
+    name: 'Static Tenant',
+    biome: 'apartments',
+    maxHp: 12,
+    ac: 9,
+    attackMod: 2,
+    damageTier: 'Standard',
+    tags: ['Elemental'],
+    range: 2,
+    xpReward: 40,
+    alertRange: 4,
+    patrolRadius: 4,
+    spriteKey: 'tenant',
+    lootTable: ['battery_cell', 'cloth_rag', 'canned_peaches', 'quartz_fuse'],
+    description: 'Shadowed figure humming with CRT static, territorial over empty apartments.',
+  },
+  horizon_walker: {
+    templateId: 'horizon_walker',
+    name: 'Surveyor Shade',
+    biome: 'dreamcore',
+    maxHp: 16,
+    ac: 10,
+    attackMod: 3,
+    damageTier: 'Martial',
+    tags: ['Reach', 'Brutal'],
+    range: 1,
+    xpReward: 55,
+    alertRange: 5,
+    patrolRadius: 5,
+    spriteKey: 'walker',
+    lootTable: ['quartz_fuse', 'battery_cell', 'mre_ration'],
+    description: 'Elongated pale surveyor drifting silently beneath the false projection sky.',
+  },
+};
